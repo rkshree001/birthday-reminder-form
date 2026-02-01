@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f172a" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="dark" />
+<title>Birthday Reminder & Smart Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+/* ============================================================
+   DESIGN SYSTEM & TOKENS
+   ============================================================ */
+:root {
+  --clr-bg:           #0f172a;
+  --clr-surface:      #1e293b;
+  --clr-surface-alt:  #334155;
+  --clr-border:       #475569;
+  --clr-text:         #f1f5f9;
+  --clr-text-muted:   #94a3b8;
+  --clr-accent:       #f59e0b;
+  --clr-accent-dim:   rgba(245, 158, 11, 0.15);
+  --clr-rose:         #fb7185;
+  --clr-emerald:      #34d399;
+  --clr-error:        #f87171;
+  --clr-error-bg:     rgba(248, 113, 113, 0.12);
+  --clr-success-bg:   rgba(52, 211, 153, 0.12);
+  --radius:           12px;
+  --radius-sm:        8px;
+  --radius-lg:        18px;
+  --shadow:           0 4px 24px rgba(0,0,0,0.3);
+  --shadow-card:      0 2px 12px rgba(0,0,0,0.25);
+  --font-display:     'Playfair Display', Georgia, serif;
+  --font-body:        'DM Sans', system-ui, sans-serif;
+  --transition:       200ms cubic-bezier(.4,0,.2,1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--clr-bg);
+  color: var(--clr-text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: 40px;
+}
+
+/* ============================================================
+   HERO / HEADER
+   ============================================================ */
+.hero {
+  position: relative;
+  text-align: center;
+  padding: 48px 20px 36px;
+  overflow: hidden;
+}
+
+/* Ambient glow behind hero */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -60px -40px;
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(245,158,11,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 75% 55%, rgba(251,113,133,0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero__icon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--clr-accent), var(--clr-rose));
+  border-radius: 50%;
+  margin-bottom: 18px;
+  box-shadow: 0 0 36px rgba(245,158,11,0.35);
+  font-size: 32px;
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 24px rgba(245,158,11,0.30); }
+  50%       { box-shadow: 0 0 48px rgba(245,158,11,0.55); }
+}
+
+.hero__title {
+  position: relative; z-index: 1;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 700;
+  color: var(--clr-text);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.hero__title span { color: var(--clr-accent); }
+
+.hero__sub {
+  position: relative; z-index: 1;
+  color: var(--clr-text-muted);
+  font-size: 0.9rem;
+  margin-top: 8px;
+  max-width: 380px;
+  margin-left: auto; margin-right: auto;
+}
+
+/* ============================================================
+   CONTAINER
+   ============================================================ */
+.container {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ============================================================
+   SECTION CARD
+   ============================================================ */
+.card {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.card__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px 0;
+}
+
+.card__icon {
+  width: 38px; height: 38px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.card__icon--amber   { background: var(--clr-accent-dim); }
+.card__icon--rose    { background: rgba(251,113,133,0.15); }
+.card__icon--emerald { background: rgba(52,211,153,0.15); }
+.card__icon--sky     { background: rgba(56,189,248,0.15); }
+
+.card__title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--clr-text);
+}
+
+.card__badge {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--clr-accent);
+  background: var(--clr-accent-dim);
+  padding: 3px 8px;
+  border-radius: 20px;
+}
+
+.card__body { padding: 20px; }
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+.divider {
+  height: 1px;
+  background: var(--clr-border);
+  margin: 12px 0 20px;
+  opacity: 0.5;
+}
+
+/* ============================================================
+   FORM ELEMENTS
+   ============================================================ */
+.field {
+  margin-bottom: 18px;
+}
+
+.field:last-child { margin-bottom: 0; }
+
+.field__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--clr-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.field__label .req {
+  color: var(--clr-rose);
+  font-size: 10px;
+}
+
+.field__input,
+.field__select {
+  width: 100%;
+  background: var(--clr-surface-alt);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  padding: 12px 14px;
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field__input:focus,
+.field__select:focus {
+  border-color: var(--clr-accent);
+  box-shadow: 0 0 0 3px var(--clr-accent-dim);
+}
+
+.field__input::placeholder { color: var(--clr-text-muted); opacity: 0.6; }
+
+/* Date input fix for dark theme */
+.field__input[type="date"] {
+  color-scheme: dark;
+}
+
+/* Select arrow */
+.field__select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 38px;
+  cursor: pointer;
+}
+
+.field__select option {
+  background: var(--clr-surface-alt);
+  color: var(--clr-text);
+}
+
+/* Error state */
+.field--error .field__input,
+.field--error .field__select {
+  border-color: var(--clr-error);
+  box-shadow: 0 0 0 3px var(--clr-error-bg);
+}
+
+.field__error-msg {
+  display: none;
+  font-size: 0.75rem;
+  color: var(--clr-error);
+  margin-top: 5px;
+  padding-left: 2px;
+}
+
+.field--error .field__error-msg { display: block; }
+
+/* ============================================================
+   RADIO GROUP
+   ============================================================ */
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.radio-label {
+  position: relative;
+  flex: 1 1 calc(50% - 8px);
+  min-width: 100px;
+}
+
+.radio-label input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0; height: 0;
+}
+
+.radio-label__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 12px;
+  background: var(--clr-surface-alt);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--clr-text-muted);
+  text-align: center;
+  transition: all var(--transition);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.radio-label input[type="radio"]:checked + .radio-label__box {
+  background: var(--clr-accent-dim);
+  border-color: var(--clr-accent);
+  color: var(--clr-accent);
+  font-weight: 600;
+}
+
+.radio-label input[type="radio"]:focus-visible + .radio-label__box {
+  box-shadow: 0 0 0 3px var(--clr-accent-dim);
+}
+
+/* ============================================================
+   CONDITIONAL SPOUSE SECTION (hidden by default)
+   ============================================================ */
+.spouse-section {
+  display: none;
+  animation: fade-slide-in 300ms ease forwards;
+}
+
+.spouse-section.visible { display: block; }
+
+@keyframes fade-slide-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   FAMILY MEMBER CARDS
+   ============================================================ */
+.family-list { display: flex; flex-direction: column; gap: 14px; }
+
+.family-member {
+  background: var(--clr-surface-alt);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative;
+  animation: fade-slide-in 280ms ease forwards;
+}
+
+.family-member__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.family-member__tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--clr-emerald);
+  background: rgba(52,211,153,0.12);
+  padding: 3px 9px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.family-member__remove {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--clr-border);
+  background: transparent;
+  color: var(--clr-error);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  transition: background var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.family-member__remove:hover { background: var(--clr-error-bg); }
+
+.family-member .field { margin-bottom: 12px; }
+.family-member .field:last-child { margin-bottom: 0; }
+
+/* Add button */
+.btn-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  background: transparent;
+  border: 2px dashed var(--clr-border);
+  border-radius: var(--radius);
+  color: var(--clr-emerald);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-top: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-add:hover {
+  border-color: var(--clr-emerald);
+  background: rgba(52,211,153,0.06);
+}
+
+.btn-add svg { width: 18px; height: 18px; }
+
+/* ============================================================
+   SUBMIT BUTTON
+   ============================================================ */
+.btn-submit {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, var(--clr-accent), #d97706);
+  border: none;
+  border-radius: var(--radius);
+  color: #0f172a;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.02em;
+}
+
+.btn-submit:active { transform: scale(0.97); }
+.btn-submit:hover  { box-shadow: 0 6px 24px rgba(245,158,11,0.4); }
+.btn-submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Spinner inside button */
+.btn-submit .spinner {
+  display: none;
+  width: 22px; height: 22px;
+  border: 3px solid rgba(15,23,42,0.3);
+  border-top-color: #0f172a;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  position: absolute;
+  top: 50%; left: 50%;
+  translate: -50% -50%;
+}
+
+.btn-submit.loading .spinner { display: block; }
+.btn-submit.loading .btn-submit__text { opacity: 0; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+   SUCCESS / ERROR OVERLAY
+   ============================================================ */
+.toast {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15,23,42,0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: toast-fade 200ms ease forwards;
+}
+
+.toast.visible { display: flex; }
+
+@keyframes toast-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.toast__card {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  padding: 40px 28px 32px;
+  text-align: center;
+  max-width: 380px;
+  width: 100%;
+  box-shadow: var(--shadow);
+  animation: toast-card-pop 300ms cubic-bezier(.4,0,.2,1) forwards;
+}
+
+@keyframes toast-card-pop {
+  from { opacity: 0; transform: translateY(24px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+.toast__icon {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 18px;
+}
+
+.toast--success .toast__icon { background: var(--clr-success-bg); }
+.toast--error   .toast__icon { background: var(--clr-error-bg); }
+
+.toast__title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.toast--success .toast__title { color: var(--clr-emerald); }
+.toast--error   .toast__title { color: var(--clr-error); }
+
+.toast__message {
+  font-size: 0.85rem;
+  color: var(--clr-text-muted);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.toast__close {
+  display: inline-block;
+  padding: 10px 28px;
+  background: var(--clr-surface-alt);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius);
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.toast__close:hover { background: var(--clr-border); }
+
+/* ============================================================
+   RESPONSIVE TWEAKS
+   ============================================================ */
+@media (min-width: 480px) {
+  .container   { padding: 0 24px; }
+  .card__body  { padding: 24px; }
+  .radio-label { flex: 1 1 calc(25% - 6px); min-width: 80px; }
+}
+
+@media (min-width: 768px) {
+  .hero { padding: 64px 20px 48px; }
+  .card { margin-bottom: 28px; }
+}
+
+/* ============================================================
+   PRINT / SAFE-AREA (notch / home-indicator)
+   ============================================================ */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  body { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+}
+
+/* ============================================================
+   SCROLLBAR (webkit)
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--clr-border); border-radius: 3px; }
+</style>
+</head>
+
+<body>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="hero__icon">🎂</div>
+  <h1 class="hero__title">Birthday Reminder &amp;<br><span>Smart Calendar</span></h1>
+  <p class="hero__sub">Register your VCI details, family &amp; business info — we'll handle the rest.</p>
+</header>
+
+<!-- ===================== FORM ===================== -->
+<main class="container">
+<form id="mainForm" novalidate>
+
+  <!-- ─── 1. VCI MEMBER DETAILS ─── -->
+  <section class="card">
+    <div class="card__header">
+      <div class="card__icon card__icon--amber">👤</div>
+      <h2 class="card__title">VCI Member Details</h2>
+      <span class="card__badge">Required</span>
+    </div>
+    <div class="card__body">
+
+      <div class="field" id="field-vciName">
+        <label class="field__label">VCI Member Name <span class="req">*</span></label>
+        <input type="text" id="vciName" class="field__input" placeholder="Full name" autocomplete="name" required />
+        <span class="field__error-msg">Member name is required.</span>
+      </div>
+
+      <div class="field" id="field-vciMobile">
+        <label class="field__label">Mobile Number <span class="req">*</span></label>
+        <input type="tel" id="vciMobile" class="field__input" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" autocomplete="tel" required />
+        <span class="field__error-msg">Enter a valid 10-digit mobile number.</span>
+      </div>
+
+      <div class="field" id="field-vciEmail">
+        <label class="field__label">Email ID <span style="color:var(--clr-text-muted);font-size:10px;">(optional)</span></label>
+        <input type="email" id="vciEmail" class="field__input" placeholder="you@example.com" autocomplete="email" />
+        <span class="field__error-msg">Enter a valid email address.</span>
+      </div>
+
+      <div class="field" id="field-vciDob">
+        <label class="field__label">Date of Birth <span class="req">*</span></label>
+        <input type="date" id="vciDob" class="field__input" required />
+        <span class="field__error-msg">Date of birth is required.</span>
+      </div>
+
+      <div class="field">
+        <label class="field__label">Gender</label>
+        <div class="radio-group" id="genderGroup">
+          <label class="radio-label">
+            <input type="radio" name="gender" value="Male" /> <span class="radio-label__box">Male</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="gender" value="Female" /> <span class="radio-label__box">Female</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="gender" value="Other" /> <span class="radio-label__box">Other</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="gender" value="Prefer not to say" checked /> <span class="radio-label__box">Prefer not to say</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field" id="field-maritalStatus">
+        <label class="field__label">Marital Status</label>
+        <select id="maritalStatus" class="field__select">
+          <option value="">— Select —</option>
+          <option value="Unmarried">Unmarried</option>
+          <option value="Married">Married</option>
+        </select>
+      </div>
+
+    </div><!-- card__body -->
+  </section>
+
+  <!-- ─── 2. SPOUSE DETAILS (conditional) ─── -->
+  <section class="card spouse-section" id="spouseSection">
+    <div class="card__header">
+      <div class="card__icon card__icon--rose">💑</div>
+      <h2 class="card__title">Spouse Details</h2>
+      <span class="card__badge" style="color:var(--clr-rose);background:rgba(251,113,133,0.15);">Required</span>
+    </div>
+    <div class="card__body">
+
+      <div class="field" id="field-spouseName">
+        <label class="field__label">Spouse Name <span class="req">*</span></label>
+        <input type="text" id="spouseName" class="field__input" placeholder="Spouse full name" />
+        <span class="field__error-msg">Spouse name is required.</span>
+      </div>
+
+      <div class="field" id="field-spouseDob">
+        <label class="field__label">Spouse Date of Birth <span class="req">*</span></label>
+        <input type="date" id="spouseDob" class="field__input" />
+        <span class="field__error-msg">Spouse date of birth is required.</span>
+      </div>
+
+      <div class="field">
+        <label class="field__label">Spouse Gender</label>
+        <div class="radio-group" id="spouseGenderGroup">
+          <label class="radio-label">
+            <input type="radio" name="spouseGender" value="Male" /> <span class="radio-label__box">Male</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="spouseGender" value="Female" /> <span class="radio-label__box">Female</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="spouseGender" value="Prefer not to say" checked /> <span class="radio-label__box">Prefer not to say</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field__label">Spouse Mobile Number <span style="color:var(--clr-text-muted);font-size:10px;">(optional)</span></label>
+        <input type="tel" id="spouseMobile" class="field__input" placeholder="10-digit number" inputmode="numeric" maxlength="10" />
+        <span class="field__error-msg">Enter a valid 10-digit mobile number.</span>
+      </div>
+
+      <div class="field" id="field-anniversary">
+        <label class="field__label">Anniversary Date <span class="req">*</span></label>
+        <input type="date" id="anniversary" class="field__input" />
+        <span class="field__error-msg">Anniversary date is required.</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── 3. FAMILY MEMBERS ─── -->
+  <section class="card">
+    <div class="card__header">
+      <div class="card__icon card__icon--emerald">👨‍👩‍👧‍👦</div>
+      <h2 class="card__title">Family Members</h2>
+      <span class="card__badge" style="color:var(--clr-emerald);background:rgba(52,211,153,0.15);">Unlimited</span>
+    </div>
+    <div class="card__body">
+
+      <p style="font-size:0.78rem;color:var(--clr-text-muted);margin-bottom:14px;">
+        Add as many family members as you like. Each one will be tracked separately.
+      </p>
+
+      <!-- Dynamic family members rendered here -->
+      <div class="family-list" id="familyList"></div>
+
+      <!-- Add button -->
+      <button type="button" class="btn-add" id="btnAddFamily">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Add Family Member
+      </button>
+
+    </div>
+  </section>
+
+  <!-- ─── 4. BUSINESS DETAILS ─── -->
+  <section class="card">
+    <div class="card__header">
+      <div class="card__icon card__icon--sky">💼</div>
+      <h2 class="card__title">Business Details</h2>
+      <span class="card__badge" style="color:#38bdf8;background:rgba(56,189,248,0.15);">Optional</span>
+    </div>
+    <div class="card__body">
+
+      <div class="field">
+        <label class="field__label">Business Name</label>
+        <input type="text" id="businessName" class="field__input" placeholder="Your business / company name" />
+      </div>
+
+      <div class="field">
+        <label class="field__label">Employee Count</label>
+        <input type="number" id="employeeCount" class="field__input" placeholder="e.g. 25" min="0" inputmode="numeric" />
+      </div>
+
+
+    </div>
+  </section>
+
+  <!-- ─── SUBMIT ─── -->
+  <button type="submit" class="btn-submit" id="btnSubmit">
+    <span class="btn-submit__text">Save &amp; Register</span>
+    <span class="spinner"></span>
+  </button>
+
+</form><!-- #mainForm -->
+</main>
+
+<!-- ===================== TOAST OVERLAY ===================== -->
+<div class="toast" id="toast" role="alert" aria-live="assertive">
+  <div class="toast__card">
+    <div class="toast__icon" id="toastIcon"></div>
+    <h3 class="toast__title" id="toastTitle"></h3>
+    <p class="toast__message" id="toastMessage"></p>
+    <button class="toast__close" id="toastClose">Close</button>
+  </div>
+</div>
+
+<!-- =====================================================================
+     JAVASCRIPT — ALL APPLICATION LOGIC
+     ===================================================== -->
+<script>
+(function () {
+  'use strict';
+
+  // ─────────────────────────────────────────────────
+  // CONFIGURATION — replace APPS_SCRIPT_URL with your
+  // deployed Google Apps Script Web App URL.
+  // ─────────────────────────────────────────────────
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/YOUR_UNIQUE_DEPLOYMENT_ID/exec';
+
+  // ─── DOM REFERENCES ───
+  const form            = document.getElementById('mainForm');
+  const maritalSelect   = document.getElementById('maritalStatus');
+  const spouseSection   = document.getElementById('spouseSection');
+  const familyList      = document.getElementById('familyList');
+  const btnAddFamily    = document.getElementById('btnAddFamily');
+  const btnSubmit       = document.getElementById('btnSubmit');
+  const toast           = document.getElementById('toast');
+  const toastIcon       = document.getElementById('toastIcon');
+  const toastTitle      = document.getElementById('toastTitle');
+  const toastMessage    = document.getElementById('toastMessage');
+  const toastClose      = document.getElementById('toastClose');
+
+  let familyCounter     = 0; // Monotonic counter for unique IDs
+
+  // ─────────────────────────────────────────────────
+  // 1. CONDITIONAL SPOUSE SECTION
+  // ─────────────────────────────────────────────────
+  maritalSelect.addEventListener('change', function () {
+    if (this.value === 'Married') {
+      spouseSection.classList.add('visible');
+    } else {
+      spouseSection.classList.remove('visible');
+    }
+  });
+
+  // ─────────────────────────────────────────────────
+  // 2. DYNAMIC FAMILY MEMBERS
+  // ─────────────────────────────────────────────────
+  function createFamilyMember() {
+    familyCounter++;
+    var idx = familyCounter;
+
+    var wrapper = document.createElement('div');
+    wrapper.className = 'family-member';
+    wrapper.setAttribute('data-index', idx);
+
+    wrapper.innerHTML =
+      '<div class="family-member__header">' +
+        '<span class="family-member__tag">Member #' + idx + '</span>' +
+        '<button type="button" class="family-member__remove" title="Remove">&times;</button>' +
+      '</div>' +
+      '<div class="field">' +
+        '<label class="field__label">Name</label>' +
+        '<input type="text" class="field__input fm-name" placeholder="Full name" />' +
+      '</div>' +
+      '<div class="field">' +
+        '<label class="field__label">Date of Birth</label>' +
+        '<input type="date" class="field__input fm-dob" />' +
+      '</div>' +
+      '<div class="field">' +
+        '<label class="field__label">Gender</label>' +
+        '<div class="radio-group">' +
+          '<label class="radio-label"><input type="radio" name="fmGender' + idx + '" value="Male" /> <span class="radio-label__box">Male</span></label>' +
+          '<label class="radio-label"><input type="radio" name="fmGender' + idx + '" value="Female" /> <span class="radio-label__box">Female</span></label>' +
+          '<label class="radio-label"><input type="radio" name="fmGender' + idx + '" value="Prefer not to say" checked /> <span class="radio-label__box">Prefer not to say</span></label>' +
+        '</div>' +
+      '</div>' +
+      '<div class="field">' +
+        '<label class="field__label">Mobile Number <span style="color:var(--clr-text-muted);font-size:10px;">(optional)</span></label>' +
+        '<input type="tel" class="field__input fm-mobile" placeholder="10-digit number" inputmode="numeric" maxlength="10" />' +
+      '</div>';
+
+    // Remove button listener
+    wrapper.querySelector('.family-member__remove').addEventListener('click', function () {
+      wrapper.style.opacity = '0';
+      wrapper.style.transform = 'translateX(20px)';
+      wrapper.style.transition = 'opacity 200ms ease, transform 200ms ease';
+      setTimeout(function () { wrapper.remove(); }, 210);
+    });
+
+    familyList.appendChild(wrapper);
+  }
+
+  btnAddFamily.addEventListener('click', createFamilyMember);
+
+  // ─────────────────────────────────────────────────
+  // 3. VALIDATION HELPERS
+  // ─────────────────────────────────────────────────
+  function clearError(fieldOrId) {
+    var el = typeof fieldOrId === 'string'
+      ? document.getElementById(fieldOrId)
+      : fieldOrId;
+    if (!el) return;
+    var wrapper = el.closest('.field');
+    if (wrapper) wrapper.classList.remove('field--error');
+  }
+
+  function setError(fieldOrId, message) {
+    var el = typeof fieldOrId === 'string'
+      ? document.getElementById(fieldOrId)
+      : fieldOrId;
+    if (!el) return;
+    var wrapper = el.closest('.field');
+    if (!wrapper) return;
+    wrapper.classList.add('field--error');
+    var msg = wrapper.querySelector('.field__error-msg');
+    if (msg && message) msg.textContent = message;
+  }
+
+  function isValidMobile(val) {
+    return /^\d{10}$/.test(val.trim());
+  }
+
+  function isValidEmail(val) {
+    // Simple but effective email regex
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+  }
+
+  // Live clear-on-input for all inputs with potential errors
+  document.querySelectorAll('.field__input, .field__select').forEach(function (inp) {
+    inp.addEventListener('input', function () { clearError(this); });
+  });
+
+  // ─────────────────────────────────────────────────
+  // 4. TOAST HELPER
+  // ─────────────────────────────────────────────────
+  function showToast(type, title, message) {
+    toast.className = 'toast visible toast--' + type;
+    toastIcon.textContent = type === 'success' ? '✓' : '!';
+    toastTitle.textContent = title;
+    toastMessage.textContent = message;
+  }
+
+  function hideToast() {
+    toast.className = 'toast';
+  }
+
+  toastClose.addEventListener('click', function () {
+    hideToast();
+    if (toast.dataset.resetForm === 'true') {
+      form.reset();
+      spouseSection.classList.remove('visible');
+      familyList.innerHTML = '';
+      familyCounter = 0;
+      delete toast.dataset.resetForm;
+    }
+  });
+
+  // Close toast on backdrop click
+  toast.addEventListener('click', function (e) {
+    if (e.target === toast) toastClose.click();
+  });
+
+  // ─────────────────────────────────────────────────
+  // 5. FORM SUBMISSION
+  // ─────────────────────────────────────────────────
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    var payload = buildPayload();
+
+    // Disable button & show spinner
+    btnSubmit.disabled = true;
+    btnSubmit.classList.add('loading');
+
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    .then(function (res) {
+      if (!res.ok) throw new Error('Server responded ' + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      btnSubmit.disabled = false;
+      btnSubmit.classList.remove('loading');
+      toast.dataset.resetForm = 'true';
+      showToast('success', 'Registration Successful!',
+        'Your details have been saved. We will send birthday reminders as scheduled.');
+    })
+    .catch(function (err) {
+      btnSubmit.disabled = false;
+      btnSubmit.classList.remove('loading');
+      showToast('error', 'Submission Failed',
+        'Something went wrong: ' + err.message + '. Please try again.');
+    });
+  });
+
+  // ─────────────────────────────────────────────────
+  // 6. VALIDATE FORM — returns true if valid
+  // ─────────────────────────────────────────────────
+  function validateForm() {
+    var valid = true;
+
+    // VCI Name
+    var vciName = document.getElementById('vciName');
+    if (!vciName.value.trim()) {
+      setError(vciName, 'Member name is required.');
+      valid = false;
+    }
+
+    // VCI Mobile
+    var vciMobile = document.getElementById('vciMobile');
+    if (!vciMobile.value.trim()) {
+      setError(vciMobile, 'Mobile number is required.');
+      valid = false;
+    } else if (!isValidMobile(vciMobile.value)) {
+      setError(vciMobile, 'Enter a valid 10-digit mobile number.');
+      valid = false;
+    }
+
+    // VCI Email (optional but validated if filled)
+    var vciEmail = document.getElementById('vciEmail');
+    if (vciEmail.value.trim() && !isValidEmail(vciEmail.value)) {
+      setError(vciEmail, 'Enter a valid email address.');
+      valid = false;
+    }
+
+    // VCI DOB
+    var vciDob = document.getElementById('vciDob');
+    if (!vciDob.value) {
+      setError(vciDob, 'Date of birth is required.');
+      valid = false;
+    }
+
+    // ── Spouse fields — ALL required when Married ──
+    if (spouseSection.classList.contains('visible')) {
+
+      // Spouse Name — required
+      var spName = document.getElementById('spouseName');
+      if (!spName.value.trim()) {
+        setError(spName, 'Spouse name is required.');
+        valid = false;
+      }
+
+      // Spouse DOB — required
+      var spDob = document.getElementById('spouseDob');
+      if (!spDob.value) {
+        setError(spDob, 'Spouse date of birth is required.');
+        valid = false;
+      }
+
+      // Anniversary — required
+      var anniv = document.getElementById('anniversary');
+      if (!anniv.value) {
+        setError(anniv, 'Anniversary date is required.');
+        valid = false;
+      }
+
+      // Spouse Mobile — optional, but validate format if filled
+      var spMobile = document.getElementById('spouseMobile');
+      if (spMobile.value.trim() && !isValidMobile(spMobile.value)) {
+        setError(spMobile, 'Enter a valid 10-digit mobile number.');
+        valid = false;
+      }
+    }
+
+    // Family member mobiles (optional, validate each if filled)
+    document.querySelectorAll('.fm-mobile').forEach(function (inp) {
+      if (inp.value.trim() && !isValidMobile(inp.value)) {
+        setError(inp, 'Enter a valid 10-digit mobile number.');
+        valid = false;
+      }
+    });
+
+    // Scroll to first error
+    if (!valid) {
+      var firstErr = document.querySelector('.field--error');
+      if (firstErr) {
+        firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    return valid;
+  }
+
+  // ─────────────────────────────────────────────────
+  // 7. BUILD PAYLOAD
+  //    Structure: one object per "row" — one for the VCI
+  //    member (+ spouse + business), one per family member.
+  //    All rows share the same vciMemberName as a key.
+  // ─────────────────────────────────────────────────
+  function buildPayload() {
+    var now = new Date().toISOString(); // timestamp
+
+    // ── Shared VCI info ──
+    var vci = {
+      vciMemberName  : document.getElementById('vciName').value.trim(),
+      vciMobile      : document.getElementById('vciMobile').value.trim(),
+      vciEmail       : document.getElementById('vciEmail').value.trim(),
+      vciDob         : document.getElementById('vciDob').value,
+      vciGender      : getSelectedGender(),
+      maritalStatus  : document.getElementById('maritalStatus').value
+    };
+
+    // ── Spouse ──
+    var spouse = {};
+    if (vci.maritalStatus === 'Married') {
+      var spGenderEl = document.querySelector('input[name="spouseGender"]:checked');
+      spouse = {
+        spouseName   : document.getElementById('spouseName').value.trim(),
+        spouseDob    : document.getElementById('spouseDob').value,
+        spouseGender : spGenderEl ? spGenderEl.value : 'Prefer not to say',
+        spouseMobile : document.getElementById('spouseMobile').value.trim(),
+        anniversary  : document.getElementById('anniversary').value
+      };
+    }
+
+    // ── Business ──
+    var business = {
+      businessName   : document.getElementById('businessName').value.trim(),
+      employeeCount  : document.getElementById('employeeCount').value.trim()
+    };
+
+    // ── Family Members array ──
+    var familyMembers = [];
+    document.querySelectorAll('.family-member').forEach(function (card) {
+      var fmGenderEl = card.querySelector('input[type="radio"][checked], input[type="radio"]:checked');
+      familyMembers.push({
+        name   : card.querySelector('.fm-name').value.trim(),
+        dob    : card.querySelector('.fm-dob').value,
+        gender : fmGenderEl ? fmGenderEl.value : 'Prefer not to say',
+        mobile : card.querySelector('.fm-mobile').value.trim()
+      });
+    });
+
+    return {
+      timestamp      : now,
+      vci            : vci,
+      spouse         : spouse,
+      business       : business,
+      familyMembers  : familyMembers
+    };
+  }
+
+  function getSelectedGender() {
+    var checked = document.querySelector('input[name="gender"]:checked');
+    return checked ? checked.value : 'Prefer not to say';
+  }
+
+  // ─────────────────────────────────────────────────
+  // 8. NUMERIC-ONLY FILTER for tel inputs (mobile)
+  // ─────────────────────────────────────────────────
+  document.addEventListener('input', function (e) {
+    if (e.target.type === 'tel') {
+      e.target.value = e.target.value.replace(/\D/g, '');
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
